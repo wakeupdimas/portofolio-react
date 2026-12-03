@@ -4,7 +4,9 @@
   position: relative;
   isolation: isolate;
   height: 100vh;
-  height: 100svh;
+  // As tall as the screen the transitions measure (`--screen`, set by SlideChain), and never
+  // shorter than 100svh (it is whole px: it may round down).
+  height: max(var(--screen, 100svh), 100svh);
   overflow: hidden;
   background-color: var(--color-bg);
   background-image: var(--paper-grain);
@@ -38,7 +40,7 @@
   @include portrait {
     height: auto;
     min-height: 100vh;
-    min-height: 100svh;
+    min-height: max(var(--screen, 100svh), 100svh);
 
     .stage {
       position: relative;

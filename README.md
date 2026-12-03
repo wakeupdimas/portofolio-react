@@ -137,11 +137,13 @@ memang halaman itu yang tampil: halaman yang muncul di tempat baru menerima poin
 halaman yang pergi melepasnya di akhir (atau di `releasesAt`). Tanpa ini, jika scroll berhenti sepersekian piksel
 dari titik snap (zoom browser, skala layar pecahan), halaman tetangga yang tak terlihat bisa menangkap klik.
 
-Untuk alasan yang sama, halaman yang menunggu di tempatnya baru tampil setelah transisinya berjalan 1% (`SHOWS_FROM`),
-bukan begitu progress lewat 0. Motion menghitung progress dari piksel bulat (`offsetTop`, `clientHeight`), sedangkan
-tinggi slide (100svh) bisa pecahan, sehingga saat diam di halaman sebelumnya progress bisa terbaca sedikit di atas 0.
-Dulu ini memunculkan kata besar "Organisasi" (awal transisi `dive`) di atas halaman Project. Uji dengan Chrome
-`--force-device-scale-factor=1.1 --window-size=1500,857`.
+Tinggi "satu layar" untuk semua transisi (`--screen`) diisi SlideChain dari `clientHeight`, ukuran yang sama dengan
+yang dipakai Motion menghitung progress (piksel bulat), dan slide setinggi itu juga. Dulu memakai 100svh, yang bisa
+berbeda dari ukuran Motion: sepersekian piksel saat browser di-zoom atau skala layar pecahan, dan setinggi address bar
+di HP. Akibatnya, saat diam di sebuah halaman, transisi berikutnya terbaca sudah berjalan beberapa persen: kata
+"Organisasi" dan bayangan gelap `dive` muncul di atas halaman Project, dan halaman AK3U masih terjepit di bukaan
+`slit` dengan halaman Software di sekitarnya. Sebagai pengaman, halaman yang menunggu di tempatnya baru tampil setelah
+transisinya berjalan 1% (`SHOWS_FROM`). Uji zoom dengan Chrome `--force-device-scale-factor=1.1 --window-size=1500,857`.
 
 Halaman yang lebih tinggi dari layar (`portraitFlow` di HP) tetap aman: saat menunggu masuk, bagian atasnya menempel di
 atas layar; saat ditahan keluar, bagian bawahnya menempel di bawah layar. Karena itu efek `Exit` yang memakai posisi di

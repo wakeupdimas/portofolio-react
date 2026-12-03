@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { Children, useEffect, useMemo, useRef, useState } from 'react';
+import { Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SlideTransitionContext } from './slideTransition';
 import styles from './SlideChain.module.scss';
 
@@ -8,13 +8,35 @@ const Passthrough = ({ children }) => children;
 /** Progress of its transition in from which a slide revealed in place takes the pointer. */
 const TAKES_POINTER_AT = 0.5;
 /**
- * Progress of its transition in from which a slide pinned in advance shows. Not 0: Motion
- * measures progress in whole pixels (offsetTop, clientHeight) while slides are 100svh tall, which
- * falls between pixels on zoomed browsers and scaled screens. Resting on the previous slide can
- * then read as a hair into the transition, and showed the next slide's first frame over it
- * (dive's big word over the Project page). 1% of a screen is a few px, more than the rounding.
+ * Progress of its transition in from which a slide pinned in advance shows. Not 0, as a guard:
+ * resting on the previous slide could read as a hair into the transition (see `useScreen`) and
+ * showed the next slide's first frame over it (dive's big word over the Project page).
  */
 const SHOWS_FROM = 0.01;
+
+/**
+ * Sets `--screen` (the height every transition is measured in) on `element` to the screen's
+ * height as Motion measures progress: `clientHeight`, in whole px. With 100svh instead, the two
+ * disagreed: by a fraction of a px on zoomed browsers and scaled screens, and by the height of
+ * the address bar on phones (which then rested a few % into the next transition: the Project page
+ * dimmed by dive, the AK3U page still in slit's opening with Software around it).
+ */
+function useScreen(element, active) {
+  useLayoutEffect(() => {
+    const chain = element.current;
+    if (!active || !chain) return undefined;
+    let height = 0;
+    const update = () => {
+      const measured = document.documentElement.clientHeight;
+      if (measured === height) return;
+      height = measured;
+      chain.style.setProperty('--screen', `${measured}px`);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [element, active]);
+}
 
 /**
  * Scroll transitions between consecutive slides. `transitions[i]` plays between slide i and
@@ -37,6 +59,8 @@ const SHOWS_FROM = 0.01;
 export default function SlideChain({ transitions, children }) {
   const reduceMotion = useReducedMotion();
   const slides = Children.toArray(children);
+  const chain = useRef(null);
+  useScreen(chain, !reduceMotion);
 
   if (reduceMotion) return slides;
 
@@ -48,7 +72,7 @@ export default function SlideChain({ transitions, children }) {
   }
 
   return (
-    <div className={styles.chain}>
+    <div ref={chain} className={styles.chain}>
       {slides.map((slide, index) => (
         <ChainFrame
           key={slide.key}
