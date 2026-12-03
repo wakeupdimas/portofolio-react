@@ -1,19 +1,12 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SlideTransitionContext } from './slideTransition';
+import { SHOWS_FROM, SlideTransitionContext } from './slideTransition';
 import styles from './SlideChain.module.scss';
 
 const Passthrough = ({ children }) => children;
 
 /** Progress of its transition in from which a slide revealed in place takes the pointer. */
 const TAKES_POINTER_AT = 0.5;
-/**
- * Progress of its transition in from which a slide pinned in advance shows. Not 0, as a guard:
- * resting on the previous slide could read as a hair into the transition (see `useScreen`) and
- * showed the next slide's first frame over it (dive's big word over the Project page).
- */
-const SHOWS_FROM = 0.01;
-
 /**
  * Sets `--screen` (the height every transition is measured in) on `element` to the screen's
  * height as Motion measures progress: `clientHeight`, in whole px. With 100svh instead, the two

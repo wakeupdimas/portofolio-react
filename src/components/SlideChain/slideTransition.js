@@ -1,6 +1,14 @@
 import { useMotionValue, useTransform } from 'motion/react';
 import { createContext, useContext } from 'react';
 
+/**
+ * Progress of its transition in from which a slide pinned in advance shows (SlideChain parks it
+ * below the screen until then). Not 0, as a guard: resting on the previous slide could read as a
+ * hair into the transition (see `useScreen` in SlideChain) and showed the next slide's first frame
+ * over it (dive's big word over the Project page).
+ */
+export const SHOWS_FROM = 0.01;
+
 /** Provided by SlideChain around each of its slides: `{ enter, exit }` (either may be missing). */
 export const SlideTransitionContext = createContext({});
 

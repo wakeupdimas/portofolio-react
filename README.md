@@ -143,7 +143,8 @@ berbeda dari ukuran Motion: sepersekian piksel saat browser di-zoom atau skala l
 di HP. Akibatnya, saat diam di sebuah halaman, transisi berikutnya terbaca sudah berjalan beberapa persen: kata
 "Organisasi" dan bayangan gelap `dive` muncul di atas halaman Project, dan halaman AK3U masih terjepit di bukaan
 `slit` dengan halaman Software di sekitarnya. Sebagai pengaman, halaman yang menunggu di tempatnya baru tampil setelah
-transisinya berjalan 1% (`SHOWS_FROM`). Uji zoom dengan Chrome `--force-device-scale-factor=1.1 --window-size=1500,857`.
+transisinya berjalan 1% (`SHOWS_FROM`, di `slideTransition.js`), dan `cascade` baru membuat halaman atasnya tembus
+pandang sejak titik yang sama (sebelumnya sejak > 0, sehingga di HP halaman Software terlihat di balik AK3U). Uji zoom dengan Chrome `--force-device-scale-factor=1.1 --window-size=1500,857`.
 
 Halaman yang lebih tinggi dari layar (`portraitFlow` di HP) tetap aman: saat menunggu masuk, bagian atasnya menempel di
 atas layar; saat ditahan keluar, bagian bawahnya menempel di bawah layar. Karena itu efek `Exit` yang memakai posisi di

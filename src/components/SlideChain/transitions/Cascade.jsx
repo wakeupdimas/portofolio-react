@@ -1,4 +1,5 @@
 import { motion, useTransform } from 'motion/react';
+import { SHOWS_FROM } from '../slideTransition';
 import { ArrivingContext, LeavingContext } from './useCascade';
 import styles from './Cascade.module.scss';
 
@@ -8,7 +9,10 @@ import styles from './Cascade.module.scss';
  * Made for neighbours that share their background and ornaments: those never move.
  */
 export function CascadeExit({ progress, children }) {
-  const seeThrough = (p) => p > 0 && p < 1;
+  // Only while the next slide shows underneath: before that (SlideChain parks it until
+  // SHOWS_FROM), what showed through was the slide before this one (Software under AK3U, on
+  // phones resting a hair into the transition).
+  const seeThrough = (p) => p >= SHOWS_FROM && p < 1;
   const background = useTransform(progress, (p) =>
     seeThrough(p) ? 'transparent' : 'var(--color-bg)',
   );
