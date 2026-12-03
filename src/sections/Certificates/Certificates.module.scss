@@ -1,0 +1,81 @@
+@use '@/styles/tools' as *;
+
+.heading {
+  @include heading-type;
+
+  position: absolute;
+  top: u(44.29);
+  left: u(79.23);
+  font-size: u(100);
+  white-space: nowrap;
+
+  @include portrait {
+    position: static;
+    // Wraps before the corner ornament.
+    max-width: u(300);
+    font-size: u(40);
+    white-space: normal;
+  }
+}
+
+// A layer that takes part in the cascade between the two certificate slides.
+.cascade {
+  display: inline-block;
+
+  li > & {
+    display: block;
+    height: 100%;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Certificates: free-form frames measured from the design on desktop, a two-column
+// grid that keeps each certificate's shape on portrait
+// ---------------------------------------------------------------------------
+
+// (left, top, width, height) of each certificate in design px, in the same order as the data.
+$hse-frames: (
+  (70.37, 224.16, 279.75, 399),
+  (376.04, 224.16, 329.25, 399),
+  (732.91, 224.16, 327.75, 399),
+  (1085.09, 224.16, 279.75, 399)
+);
+
+$other-frames: (
+  (91.69, 194.19, 388.5, 255),
+  (539.4, 194.19, 361.5, 255),
+  (959.85, 187.36, 377.25, 261.75),
+  (106.52, 474.54, 358.5, 254.25),
+  (544.42, 470.59, 361.5, 258.75),
+  (967.75, 474.54, 361.5, 254.25)
+);
+
+.hseList,
+.otherList {
+  @include portrait {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: u(12);
+    align-items: start;
+    margin-top: u(24);
+  }
+}
+
+.hseList .item {
+  @include design-frames($hse-frames);
+}
+
+.otherList .item {
+  @include design-frames($other-frames);
+}
+
+// Same specificity as the frame rules above, so this wins on portrait.
+.hseList .item,
+.otherList .item {
+  @include portrait {
+    position: static;
+    width: auto;
+    height: auto;
+    aspect-ratio: var(--frame-ratio);
+  }
+}

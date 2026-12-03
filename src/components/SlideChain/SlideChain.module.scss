@@ -1,0 +1,68 @@
+// Lengths are counted in screens: every transition takes one screen of scrolling.
+.chain {
+  --screen: 100vh;
+
+  position: relative;
+  // Layers (z-index) of the frames stay inside the chain.
+  isolation: isolate;
+  // Nothing a transition moves or zooms may make the page scroll sideways (`clip`, not
+  // `hidden`, which would make a scroll container and break the sticky pins).
+  overflow-x: clip;
+
+  @supports (height: 100svh) {
+    --screen: 100svh;
+  }
+}
+
+// Set inline per frame: --pre / --post (screens pinned before / after the slide's own scroll)
+// and --overlap (screens shared with the previous frame).
+//
+// Frames overlap, so their empty parts must not catch clicks meant for the slide underneath:
+// only the slide itself (.pin) takes pointer events.
+.frame {
+  position: relative;
+  margin-top: calc(var(--overlap) * var(--screen) * -1);
+  pointer-events: none;
+}
+
+// Holds the slide with its bottom at the bottom of the screen while it leaves (sticky inside the
+// frame, which leaves it `--post` screens of room).
+.hold {
+  position: sticky;
+  top: calc(var(--screen) - var(--slide-height, var(--screen)) - var(--pre) * var(--screen));
+}
+
+// Holds the slide with its top at the top of the screen while it waits to come in (sticky inside
+// .hold, which leaves it `--pre` screens of room).
+//
+// No `overflow` here: the transitions clip their own layers (`overflow: clip`, never `hidden`,
+// which would make a scroll container and steal the snap point), so a sheet's shadow can
+// spill over the slide underneath.
+.pin {
+  position: sticky;
+  top: 0;
+  pointer-events: auto;
+
+  // The marker is the snap target instead.
+  section {
+    scroll-snap-align: none;
+  }
+}
+
+.waiting {
+  height: calc(var(--pre) * var(--screen));
+}
+
+.leaving {
+  height: calc(var(--post) * var(--screen));
+}
+
+.marker {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--pre) * var(--screen));
+  bottom: calc(var(--post) * var(--screen));
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
+}

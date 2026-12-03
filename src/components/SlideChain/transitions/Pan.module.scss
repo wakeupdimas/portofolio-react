@@ -1,0 +1,19 @@
+@use '@/styles/tools' as *;
+
+// Shows around the outgoing slide as it drifts left.
+.backdrop {
+  position: relative;
+  overflow: clip;
+  background-color: var(--color-ink);
+}
+
+// Keeps the panel waiting off to the right from widening the page.
+.track {
+  overflow: clip;
+}
+
+.panel {
+  --panel-shadow: #{u(-20)} 0 #{u(64)} rgb(20 25 43 / 45%);
+
+  position: relative;
+}

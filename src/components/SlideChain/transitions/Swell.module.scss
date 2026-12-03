@@ -1,0 +1,6 @@
+// Shows below the outgoing slide as it drifts up (covered by the incoming one).
+.backdrop {
+  position: relative;
+  overflow: clip;
+  background-color: var(--color-ink);
+}

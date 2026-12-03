@@ -1,0 +1,30 @@
+// Shows around the outgoing slide as it recedes.
+.backdrop {
+  position: relative;
+  overflow: clip;
+  background-color: var(--color-ink);
+}
+
+// Recedes towards the centre of the screen (its last 100svh: it may be taller than the screen).
+.recede {
+  transform-origin: 50% calc(100% - 50vh);
+  transform-origin: 50% calc(100% - 50svh);
+}
+
+.window {
+  position: relative;
+  overflow: clip;
+}
+
+// Only holds the clip path; takes no room.
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+// Settles towards the centre of the screen (pinned with its top at the top of the screen).
+.settle {
+  transform-origin: 50% 50vh;
+  transform-origin: 50% 50svh;
+}

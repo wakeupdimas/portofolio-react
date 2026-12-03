@@ -1,0 +1,26 @@
+@use '@/styles/tools' as *;
+
+// Measured from the design (identical on every slide), in design px. Offsets are fractions
+// of the size, so the ornament keeps its crop when resized.
+.cluster {
+  --size: #{u(212.7)};
+
+  position: absolute;
+  top: calc(var(--size) * -25.36 / 212.7);
+  width: var(--size);
+  height: var(--size);
+  fill: var(--color-ink);
+  pointer-events: none;
+
+  @include portrait {
+    --size: #{u(118)};
+  }
+}
+
+.topLeft {
+  left: calc(var(--size) * -22.72 / 212.7);
+}
+
+.topRight {
+  right: calc(var(--size) * -25.35 / 212.7);
+}

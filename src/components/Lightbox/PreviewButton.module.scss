@@ -1,0 +1,62 @@
+@use '@/styles/tools' as *;
+
+.button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &:hover img {
+    transform: scale(1.04);
+  }
+
+  &:focus-visible {
+    outline: max(2px, #{u(3)}) solid var(--color-ink);
+    outline-offset: u(4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+  }
+}
+
+// Light on a laminated print: a bright band at the pointer (`--glare`, along the gradient),
+// over a faint shade elsewhere so the band also reads on white paper.
+.glare {
+  --at: var(--glare, 50%);
+  --shade: rgb(36 45 75 / 7%);
+
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    115deg,
+    var(--shade) calc(var(--at) - 30%),
+    rgb(255 255 255 / 0%) calc(var(--at) - 13%),
+    rgb(255 255 255 / 38%) var(--at),
+    rgb(255 255 255 / 0%) calc(var(--at) + 13%),
+    var(--shade) calc(var(--at) + 30%)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+
+  @media (hover: hover) {
+    .button:hover & {
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+@use '@/styles/tools' as *;
+
+// Shows around the outgoing slide as it shrinks away.
+.backdrop {
+  background-color: var(--color-ink);
+}
+
+// Shrinks towards the centre of the screen (the slide's last 100svh).
+.card {
+  position: relative;
+  overflow: clip;
+  transform-origin: 50% calc(100% - 50vh);
+  transform-origin: 50% calc(100% - 50svh);
+}
+
+// The incoming sheet: clipped to its rounded corners, with a soft shadow over the slide below
+// (applied while it moves).
+.sheet {
+  --sheet-shadow: 0 #{u(-16)} #{u(56)} rgb(20 25 43 / 40%);
+
+  position: relative;
+  overflow: clip;
+}

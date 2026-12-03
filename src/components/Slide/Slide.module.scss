@@ -1,0 +1,50 @@
+@use '@/styles/tools' as *;
+
+.slide {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  background-image: var(--paper-grain);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+
+  // Focused after a jump to it (see Curtain), not for the visitor to see.
+  &:focus {
+    outline: none;
+  }
+}
+
+// Centered with inset + margin rather than a transform, so the stage does not
+// create a stacking context: its children can layer above or below the photos.
+.stage {
+  position: absolute;
+  inset: 0;
+  width: u($canvas-w);
+  height: u($canvas-h);
+  margin: auto;
+
+  @include portrait {
+    width: u($mobile-canvas-w);
+    height: u($mobile-canvas-h);
+  }
+}
+
+// Portrait only: the stage becomes a normal flowing column with page gutters,
+// and the slide grows with its content. Children should drop absolute positioning.
+.portraitFlow {
+  @include portrait {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+
+    .stage {
+      position: relative;
+      inset: auto;
+      height: auto;
+      padding: u(72) u(24) u(56);
+    }
+  }
+}

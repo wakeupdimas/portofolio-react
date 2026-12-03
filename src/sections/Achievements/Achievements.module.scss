@@ -1,0 +1,85 @@
+@use '@/styles/tools' as *;
+
+// Big centered title.
+.heading {
+  @include heading-type;
+
+  position: absolute;
+  top: u(81.25);
+  right: 0;
+  left: 0;
+  font-size: u(100);
+  text-align: center;
+
+  @include portrait {
+    position: static;
+    font-size: u(40);
+    text-align: left;
+  }
+}
+
+.list {
+  @include portrait {
+    display: grid;
+    gap: u(28);
+    margin-top: u(24);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Desktop: two framed images side by side, each caption centered below its image
+// ---------------------------------------------------------------------------
+
+// (left, top, width, height) of each image frame in design px, in the same order as `achievements`.
+$image-frames: ((81, 270.81, 546.15, 347.95), (812.84, 270.81, 546.15, 347.95));
+
+.item {
+  @include design-frames($image-frames);
+
+  // The design sets the second caption slightly right of its image's center.
+  &:nth-child(2) {
+    --caption-shift: #{u(2)};
+  }
+
+  @include portrait {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+}
+
+.figure {
+  height: 100%;
+}
+
+.image {
+  @include image-frame(u(3));
+
+  border-radius: u(27);
+
+  @include portrait {
+    height: auto;
+    aspect-ratio: 546.15 / 347.95;
+    border-radius: u(16);
+  }
+}
+
+.caption {
+  position: absolute;
+  top: calc(100% + #{u(17.49)});
+  left: 50%;
+  translate: calc(-50% + var(--caption-shift, 0px)) 0;
+  font-size: u(21);
+  font-weight: 700;
+  line-height: 1.393;
+  white-space: nowrap;
+
+  @include portrait {
+    position: static;
+    margin-top: u(12);
+    translate: none;
+    font-size: u(15);
+    line-height: 1.45;
+    white-space: normal;
+  }
+}

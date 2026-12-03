@@ -1,0 +1,7 @@
+.shade {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+}

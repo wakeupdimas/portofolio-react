@@ -1,0 +1,132 @@
+@use '@/styles/tools' as *;
+
+.cornerDots {
+  position: absolute;
+  top: u(9);
+  right: 0;
+  width: u(158.2);
+
+  @include portrait {
+    top: u(8);
+    width: u(84);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Text column (left)
+// ---------------------------------------------------------------------------
+.content {
+  position: absolute;
+  top: u(55.4);
+  left: u(81);
+  width: u(588.75);
+
+  @include portrait {
+    top: u(104);
+    left: u(24);
+    width: u(382);
+  }
+}
+
+.heading {
+  @include heading-type;
+
+  font-size: u(90);
+
+  @include portrait {
+    font-size: u(48);
+  }
+}
+
+// Body text: the about paragraph(s) and the education facts under them.
+.paragraph,
+.education {
+  font-size: u(21);
+  line-height: 1.393;
+  text-align: justify;
+
+  @include portrait {
+    font-size: u(16);
+    line-height: 1.5;
+    text-align: left;
+  }
+}
+
+.paragraph {
+  & + & {
+    margin-top: u(40.25);
+  }
+
+  .heading + & {
+    margin-top: u(31.17);
+  }
+
+  @include portrait {
+    & + & {
+      margin-top: u(14);
+    }
+
+    .heading + & {
+      margin-top: u(20);
+    }
+  }
+}
+
+// "Skripsi : …" and "GPA : …": slightly indented and narrower than the paragraph, as in the design.
+.education {
+  width: u(576);
+  margin-top: u(37.43);
+  margin-left: u(6.45);
+
+  dt,
+  dd {
+    display: inline;
+  }
+
+  @include portrait {
+    width: auto;
+    margin-top: u(14);
+    margin-left: 0;
+  }
+}
+
+// Desktop: wide grid under the text. Portrait: a compact grid beside the photo.
+.dots {
+  width: u(576);
+  margin-top: u(9.68);
+
+  @include portrait {
+    display: none;
+  }
+}
+
+.dotsCompact {
+  display: none;
+
+  @include portrait {
+    position: absolute;
+    left: u(24);
+    bottom: u(56);
+    display: block;
+    width: u(150);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Photo (right), anchored to the bottom of the screen
+// ---------------------------------------------------------------------------
+.photo {
+  position: absolute;
+  left: calc(50% + #{u(244)});
+  bottom: u(-6.5);
+  width: auto;
+  height: u(690.5);
+
+  @include portrait {
+    left: auto;
+    right: calc(50% - #{u(205)});
+    bottom: u(-5);
+    // Short enough to start below the text (about + skripsi) on a phone.
+    height: u(390);
+  }
+}

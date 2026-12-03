@@ -1,0 +1,35 @@
+@use '@/styles/tools' as *;
+
+// Shows over the outgoing slide as it dims.
+.backdrop {
+  position: relative;
+}
+
+// Clips the zoomed slide: its clip-path hides the overflow but would still let the page
+// scroll sideways.
+.stage {
+  position: relative;
+  overflow: clip;
+}
+
+// Settles towards the middle of the screen (pinned with its top at the top of the screen).
+.settle {
+  transform-origin: 50% 50vh;
+  transform-origin: 50% 50svh;
+}
+
+// The screen (the top of the slide), holding the two lines at its middle.
+.lines {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--screen);
+  pointer-events: none;
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - #{u(1.5)});
+  height: max(1px, #{u(3)});
+  background-color: var(--color-ink);
+}

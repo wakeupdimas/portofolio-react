@@ -1,0 +1,22 @@
+// Shows around the cards.
+.backdrop {
+  background-color: var(--color-ink);
+}
+
+.leaving,
+.arriving {
+  position: relative;
+  overflow: clip;
+}
+
+// Each shrinks about the middle of its screenful: the last one for the outgoing slide (it may
+// be taller than the screen), the first one for the incoming slide.
+.leaving {
+  transform-origin: 50% calc(100% - 50vh);
+  transform-origin: 50% calc(100% - 50svh);
+}
+
+.arriving {
+  transform-origin: 50% 50vh;
+  transform-origin: 50% 50svh;
+}

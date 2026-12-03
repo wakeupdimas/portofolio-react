@@ -1,0 +1,17 @@
+@use '@/styles/tools' as *;
+
+// The lifting sheet: clipped to its rounded corners, with a shadow on the slide underneath
+// (applied while it moves).
+.sheet {
+  --lift-shadow: 0 #{u(24)} #{u(72)} rgb(20 25 43 / 45%);
+
+  position: relative;
+  overflow: clip;
+}
+
+// Shows above the incoming slide while it rises into place.
+.underlay {
+  position: relative;
+  overflow: clip;
+  background-color: var(--color-ink);
+}

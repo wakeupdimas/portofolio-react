@@ -1,0 +1,74 @@
+@use '@/styles/tools' as *;
+
+.heading {
+  @include slide-title;
+
+  position: absolute;
+  top: u(53.73);
+  left: u(77.25);
+
+  @include portrait {
+    position: static;
+  }
+}
+
+.list {
+  @include portrait {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: u(28);
+    margin-top: u(20);
+  }
+}
+
+// (left, top, width) of each project in design px, in the same order as `projects`.
+// The height follows the images and caption.
+$project-frames: ((81, 217.7, 577.5), (696.58, 281.24, 706.58));
+
+.project {
+  @include design-frames($project-frames);
+
+  // Gap between the images and the caption, as measured per project in the design.
+  &:nth-child(1) {
+    --caption-gap: #{u(26.14)};
+  }
+
+  &:nth-child(2) {
+    --caption-gap: #{u(16.22)};
+  }
+
+  @include portrait {
+    position: static;
+    width: auto;
+  }
+}
+
+.images {
+  display: flex;
+  gap: u(9.08);
+
+  @include portrait {
+    gap: u(8);
+  }
+}
+
+// The poster and both maps share the A-paper shape (√2 : 1).
+.image {
+  flex: 1;
+  min-width: 0; // let the row shrink to its column instead of the images' natural size
+  aspect-ratio: 1.4142;
+}
+
+.caption {
+  margin-top: var(--caption-gap);
+  font-size: u(21);
+  line-height: 1.393;
+  text-align: justify;
+
+  @include portrait {
+    margin-top: u(10);
+    font-size: u(15);
+    line-height: 1.55;
+    text-align: left;
+  }
+}

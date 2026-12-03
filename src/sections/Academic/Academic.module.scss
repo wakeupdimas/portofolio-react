@@ -1,0 +1,106 @@
+@use '@/styles/tools' as *;
+
+// ---------------------------------------------------------------------------
+// Title + role and course list (left)
+// ---------------------------------------------------------------------------
+.heading {
+  @include slide-title;
+
+  position: absolute;
+  top: u(53.73);
+  left: u(77.25);
+
+  @include portrait {
+    position: static;
+  }
+}
+
+.details {
+  position: absolute;
+  top: u(284.54);
+  left: u(81);
+  font-size: u(25);
+  line-height: 1.38;
+
+  @include portrait {
+    position: static;
+    margin-top: u(20);
+    font-size: u(16);
+    line-height: 1.5;
+  }
+}
+
+.role,
+.coursesLabel {
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+}
+
+// The design keeps an empty line between the role and the course list.
+.coursesLabel {
+  margin-top: 1lh;
+
+  @include portrait {
+    margin-top: u(12);
+  }
+}
+
+// Numbers sit flush against the course name, right-aligned like the design ("1.Kimia").
+.courses {
+  counter-reset: course;
+
+  li {
+    position: relative;
+    padding-left: u(42);
+    counter-increment: course;
+
+    &::before {
+      content: counter(course) '.';
+      position: absolute;
+      right: calc(100% - #{u(39.5)});
+    }
+
+    @include portrait {
+      padding-left: u(24);
+
+      &::before {
+        right: calc(100% - #{u(20)});
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Certificates (right): free-form frames on desktop, a 2-column grid on portrait
+// ---------------------------------------------------------------------------
+
+// (left, top, width, height) in design px, in the same order as `academicCertificates`.
+$certificate-frames: (
+  (663.3, 276.33, 227.69, 146.18),
+  (916.85, 276.33, 208.83, 146.18),
+  (1151.55, 276.33, 207.45, 146.18),
+  (663.3, 453.19, 227.69, 150.56),
+  (916.85, 453.3, 214.93, 150.45),
+  (1151.55, 453.3, 207.45, 145.22)
+);
+
+.gallery {
+  @include portrait {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: u(10);
+    margin-top: u(28);
+  }
+}
+
+.certificate {
+  @include design-frames($certificate-frames);
+
+  @include portrait {
+    position: static;
+    width: auto;
+    height: auto;
+    aspect-ratio: 10 / 7;
+  }
+}

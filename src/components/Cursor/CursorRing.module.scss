@@ -1,0 +1,83 @@
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$ring: 34px;
+$disc: 84px;
+
+// Above everything, the image preview included. Each follows the pointer (Motion moves it),
+// holding a shape centred on it.
+.follow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10001;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ring,
+.disc {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ring {
+  width: $ring;
+  height: $ring;
+  margin: $ring * -0.5 0 0 $ring * -0.5;
+  // Ink, outlined in paper colour so it shows over ink and photos too.
+  border: 1px solid var(--color-ink);
+  box-shadow:
+    0 0 0 1px rgb(244 240 230 / 55%),
+    inset 0 0 0 1px rgb(244 240 230 / 55%);
+  transition:
+    scale 0.4s $ease-out,
+    opacity 0.3s,
+    background-color 0.3s;
+}
+
+// Over something clickable: closes into a dot.
+.link {
+  scale: 0.28;
+  background-color: var(--color-ink);
+}
+
+// Over a gallery item: hands over to the disc.
+.view {
+  scale: 0.5;
+  opacity: 0;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: $disc;
+  height: $disc;
+  margin: $disc * -0.5 0 0 $disc * -0.5;
+  background-color: var(--color-ink);
+  color: var(--color-bg);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-transform: uppercase;
+  opacity: 0;
+  scale: 0.3;
+  transition:
+    scale 0.45s $ease-out,
+    opacity 0.3s;
+
+  &.open {
+    opacity: 0.94;
+    scale: 1;
+  }
+}
+
+// The disc stands in for the system cursor over gallery items.
+:global(.cursor-ring) [data-cursor='view'] {
+  cursor: none;
+}

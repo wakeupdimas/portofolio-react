@@ -1,0 +1,5 @@
+// The outgoing slide (the section right inside): see-through while the cascade plays.
+.leaving > section {
+  background-color: var(--cascade-bg);
+  background-image: var(--cascade-grain);
+}

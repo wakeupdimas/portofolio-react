@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Portofolio Afanka Deluna Aulia S.T — Teknik Lingkungan, Universitas Brawijaya."
+    />
+    <meta name="theme-color" content="#f4f0e6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Afanka Deluna Aulia</title>
+    <!-- The intro plays once per visit (see Curtain): its ink shows before the app loads. -->
+    <style>
+      html.intro {
+        background-color: #242d4b;
+      }
+    </style>
+    <script>
+      try {
+        if (
+          !sessionStorage.getItem('intro-seen') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          document.documentElement.classList.add('intro');
+        }
+      } catch {
+        // Storage blocked: no intro.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

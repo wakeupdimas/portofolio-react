@@ -1,0 +1,7 @@
+// Zero specificity via :where(), so a consumer's class can always resize it.
+:where(.decoration) {
+  width: 100%;
+  height: auto;
+  fill: var(--color-ink);
+  pointer-events: none;
+}

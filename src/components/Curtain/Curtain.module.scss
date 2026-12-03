@@ -1,0 +1,94 @@
+@use '@/styles/tools' as *;
+
+// Above the page and its navigation, below the image preview (which no jump can happen under).
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  background-color: var(--color-ink);
+  color: var(--color-bg);
+  box-shadow: 0 0 u(96) rgb(20 25 43 / 35%);
+  will-change: transform;
+}
+
+.content {
+  display: grid;
+  justify-items: center;
+}
+
+// Where a jump is heading: the page's number and name.
+.destination {
+  @include heading-type;
+
+  display: grid;
+  justify-items: center;
+  gap: u(18);
+  font-size: u(64);
+  text-align: center;
+
+  @include portrait {
+    gap: u(10);
+    font-size: u(34);
+  }
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: 0.34em;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  opacity: 0.6;
+}
+
+// Intro: the corner ornament assembles above the name, over a line that fills as the page loads.
+.intro {
+  display: grid;
+  justify-items: center;
+  gap: u(28);
+
+  @include portrait {
+    gap: u(22);
+  }
+}
+
+.mark {
+  width: u(84);
+  fill: currentColor;
+
+  @include portrait {
+    width: u(72);
+  }
+}
+
+.name {
+  font-size: u(20);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  // Optical centring: the letter spacing trails after the last letter.
+  margin-right: -0.32em;
+
+  @include portrait {
+    font-size: u(15);
+  }
+}
+
+.progress {
+  width: u(140);
+  height: 1px;
+  background-color: rgb(244 240 230 / 22%);
+
+  span {
+    display: block;
+    height: 100%;
+    background-color: currentColor;
+    transform-origin: left;
+    transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @include portrait {
+    width: u(110);
+  }
+}

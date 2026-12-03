@@ -1,0 +1,100 @@
+@use '@/styles/tools' as *;
+
+// ---------------------------------------------------------------------------
+// Text column (left)
+// ---------------------------------------------------------------------------
+.content {
+  position: absolute;
+  top: u(53.73);
+  left: u(77.25);
+  width: u(692);
+
+  @include portrait {
+    position: static;
+    width: auto;
+  }
+}
+
+.heading {
+  @include slide-title;
+}
+
+.list {
+  margin-top: u(31.79);
+
+  @include portrait {
+    margin-top: u(20);
+  }
+}
+
+.item + .item {
+  margin-top: u(23.36);
+
+  @include portrait {
+    margin-top: u(22);
+  }
+}
+
+.title {
+  @include heading-type;
+
+  font-size: u(22);
+
+  @include portrait {
+    font-size: u(17);
+    line-height: 1.35;
+  }
+}
+
+// The design indents the paragraphs slightly from their titles.
+.description {
+  width: u(639);
+  margin-top: u(13.25);
+  margin-left: u(3.75);
+  font-size: u(21);
+  line-height: 1.393;
+  text-align: justify;
+
+  @include portrait {
+    width: auto;
+    margin-top: u(8);
+    margin-left: 0;
+    font-size: u(15);
+    line-height: 1.55;
+    text-align: left;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Photos (right): free-form frames on desktop, a thumbnail grid on portrait
+// ---------------------------------------------------------------------------
+
+// (left, top, width, height) in design px, in the same order as `experiencePhotos`.
+$photo-frames: (
+  (880.85, 81, 191.25, 229.5),
+  (1089.73, 81, 185.25, 229.5),
+  (880.85, 341.78, 191.25, 216),
+  (1089.73, 341.78, 189.75, 216),
+  (777.97, 581.57, 289.5, 147.75),
+  (1096.77, 581.57, 262.5, 147.75)
+);
+
+.gallery {
+  @include portrait {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: u(8);
+    margin-top: u(28);
+  }
+}
+
+.photo {
+  @include design-frames($photo-frames);
+
+  @include portrait {
+    position: static;
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}

@@ -1,0 +1,52 @@
+// Themes the lightbox library through its CSS variables.
+.lightbox {
+  // Room under the image for the caption (two lines at most).
+  --caption-band: 4rem;
+  --yarl__color_backdrop: rgb(20 25 43 / 94%);
+  --yarl__color_button: rgb(244 240 230 / 80%);
+  --yarl__color_button_active: #f4f0e6;
+  --yarl__counter_color: rgb(244 240 230 / 80%);
+  --yarl__slide_description_color: #f4f0e6;
+  --yarl__slide_description_max_lines: 2;
+  --yarl__slide_captions_container_background: transparent;
+  --yarl__slide_captions_container_padding: 12px 16px;
+
+  font-family: var(--font-body);
+
+  // Keep the caption off the picture (certificates have signatures along the bottom edge).
+  // The library sizes each image from the carousel's content box, so padding the carousel
+  // shrinks the image; the slides then stretch back over that band, and the caption, which
+  // is pinned to the bottom of its slide, lands inside it.
+  :global {
+    .yarl__carousel {
+      padding-bottom: var(--caption-band);
+    }
+
+    .yarl__slide {
+      margin-bottom: calc(-1 * var(--caption-band));
+      padding-bottom: calc(var(--yarl__carousel_padding_px, 0) * 1px + var(--caption-band));
+    }
+  }
+}
+
+// While the image flies between its thumbnail and the preview, the preview's own copy waits.
+.flying :global(.yarl__slide_current .yarl__slide_image) {
+  visibility: hidden;
+}
+
+// The flying image: above the preview (and its backdrop), below the cursor ring.
+.flight {
+  position: fixed;
+  z-index: 10000;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

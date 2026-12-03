@@ -1,0 +1,343 @@
+@use '@/styles/tools' as *;
+
+// Looping motion: paused until the slide is on screen (`.playing`), and off for visitors who
+// prefer reduced motion.
+$wave-period: 4.2s;
+$wave-step: 0.24s; // delay between neighbouring letters
+$tumble-period: 5.4s;
+$tumble-step: 0.18s; // delay between neighbouring diamonds
+$float-period: 7s;
+$tumble-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+.scene {
+  .letter,
+  .float,
+  polygon {
+    animation-play-state: paused;
+  }
+
+  &.playing {
+    .letter,
+    .float,
+    polygon {
+      animation-play-state: running;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .letter,
+    .float,
+    polygon {
+      animation: none;
+    }
+  }
+}
+
+.title {
+  @include display-type;
+
+  position: absolute;
+  inset-inline: 0;
+  top: u(244);
+  font-size: u(310.5);
+  text-align: center;
+
+  @include portrait {
+    top: 50%;
+    font-size: u(165);
+    line-height: 1.02;
+    translate: 0 -50%;
+  }
+}
+
+// Keeps the real title text for screen readers; the visible copy is split into letters.
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Follows the pointer.
+.depth {
+  display: block;
+}
+
+// Words stack on portrait screens.
+.word {
+  @include portrait {
+    display: block;
+  }
+}
+
+// Each letter rises and falls in turn, so a slow wave runs through the title from left to right.
+.letter {
+  display: inline-block;
+  animation: wave $wave-period ease-in-out infinite;
+  animation-delay: calc(var(--i) * #{$wave-step} - #{$wave-period});
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -0.05em;
+  }
+}
+
+.diamondsTop,
+.diamondsBottom {
+  position: absolute;
+  width: u(378);
+
+  @include portrait {
+    width: u(186);
+  }
+}
+
+.diamondsTop {
+  top: u(81);
+  right: u(83);
+
+  @include portrait {
+    top: u(96);
+    right: u(24);
+  }
+}
+
+.diamondsBottom {
+  left: u(83);
+  bottom: u(81);
+
+  @include portrait {
+    left: u(24);
+    bottom: u(96);
+  }
+}
+
+// The rows bob gently, out of step with each other.
+.float {
+  animation: float $float-period ease-in-out infinite;
+
+  .diamondsBottom & {
+    animation-delay: $float-period * -0.5;
+  }
+
+  svg {
+    overflow: visible;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(#{u(-12)});
+  }
+}
+
+// The diamonds tumble a quarter turn (which looks the same once done) one after another, then
+// rest: clockwise on the top row, the other way on the bottom one.
+.diamondsTop polygon,
+.diamondsBottom polygon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tumble $tumble-period $tumble-ease infinite;
+
+  @for $i from 1 through 3 {
+    &:nth-child(#{$i}) {
+      animation-delay: $tumble-step * ($i - 1);
+    }
+  }
+}
+
+.diamondsBottom polygon {
+  animation-name: tumble-back;
+}
+
+@keyframes tumble {
+  0% {
+    transform: rotate(0);
+  }
+
+  22%,
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes tumble-back {
+  0% {
+    transform: rotate(0);
+  }
+
+  22%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+
+// Mirrors the bottom diamonds: same margin from its side, centred on their row.
+.backRow {
+  position: absolute;
+  right: u(83);
+  bottom: u(81);
+  display: flex;
+  align-items: center;
+  height: u(126);
+
+  @include portrait {
+    right: u(24);
+    bottom: u(96);
+    height: u(62);
+  }
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: u(16);
+  padding: u(8);
+  margin: u(-8);
+  border: 0;
+  border-radius: u(8);
+  background: none;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: u(19);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: max(2px, #{u(2)}) solid currentColor;
+    outline-offset: u(2);
+  }
+
+  @include portrait {
+    gap: u(10);
+    font-size: u(12);
+  }
+}
+
+// The page scale in miniature: a reading that climbs it to the top mark again and again, back
+// to the first page. On hover the top mark reaches out and the words underline.
+.backIcon {
+  --climb: #{u(44)};
+  --mark: max(1.5px, #{u(2)});
+
+  position: relative;
+  flex: none;
+  width: u(20);
+  height: u(46);
+  // The spine, and fine ticks reaching left from it.
+  background:
+    linear-gradient(
+        color-mix(in srgb, currentColor 45%, transparent),
+        color-mix(in srgb, currentColor 45%, transparent)
+      )
+      right top / max(1px, #{u(1)}) 100% no-repeat,
+    repeating-linear-gradient(
+        color-mix(in srgb, currentColor 45%, transparent) 0 max(1px, #{u(1)}),
+        transparent 0 u(8.8)
+      )
+      right top / 45% 100% no-repeat;
+
+  @include portrait {
+    --climb: #{u(28)};
+
+    width: u(14);
+    height: u(30);
+  }
+
+  // The top mark.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--mark);
+    background-color: currentColor;
+    transform-origin: right;
+    transition: scale 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .back:hover &::before,
+  .back:focus-visible &::before {
+    scale: 1.6 1;
+  }
+}
+
+// The reading: rises from the foot of the scale and settles into the top mark.
+.rise {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--mark);
+  background-color: currentColor;
+  opacity: 0;
+  animation: climb 2.6s $tumble-ease infinite;
+}
+
+@keyframes climb {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  12% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  70% {
+    opacity: 1;
+    translate: 0 calc(var(--climb) * -1);
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+    translate: 0 calc(var(--climb) * -1);
+  }
+}
+
+.backText {
+  padding-bottom: u(4);
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 max(1px, #{u(1.5)})
+    no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+  .back:hover &,
+  .back:focus-visible & {
+    background-size: 100% max(1px, #{u(1.5)});
+  }
+}
+
+// Runs with the rest of the scene.
+.scene {
+  .rise {
+    animation-play-state: paused;
+  }
+
+  &.playing .rise {
+    animation-play-state: running;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise,
+    .backText {
+      animation: none;
+      transition: none;
+    }
+  }
+}

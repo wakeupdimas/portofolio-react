@@ -1,0 +1,133 @@
+@use '@/styles/tools' as *;
+
+// ---------------------------------------------------------------------------
+// Title: two identical layers sandwiching the photo
+// ---------------------------------------------------------------------------
+.title,
+.titleOutline {
+  @include display-type;
+
+  position: absolute;
+  inset-inline: 0;
+  top: u(301);
+  font-size: u(300);
+  text-align: center;
+
+  @include portrait {
+    top: u(549);
+    font-size: u(92);
+  }
+}
+
+.title {
+  z-index: 1;
+  color: var(--color-ink);
+}
+
+.titleOutline {
+  z-index: 3;
+  color: transparent;
+  -webkit-text-stroke: max(1px, #{u(1.5)}) var(--color-ink);
+  pointer-events: none;
+  user-select: none;
+
+  @include portrait {
+    -webkit-text-stroke-width: u(2.2);
+  }
+}
+
+// Letters rise one by one on hover (see useLetterWave.js).
+.letter {
+  display: inline-block;
+}
+
+// The outline layer sits above the photo, so it catches the pointer over every letter,
+// including the ones behind the photo.
+.hoverArea {
+  position: relative;
+  display: inline-block;
+  pointer-events: auto;
+
+  // Taller than the line box, so a risen letter never slips out from under the cursor.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -0.2em 0;
+  }
+}
+
+// Keeps the real title text for screen readers; the visible copy is split into letters.
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// ---------------------------------------------------------------------------
+// Photo: (almost) centered, anchored to the bottom of the screen
+// ---------------------------------------------------------------------------
+.photo {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - #{u(169)});
+  bottom: u(-49.5);
+  width: auto;
+  height: u(779.5);
+
+  @include portrait {
+    left: calc(50% - #{u(158)});
+    bottom: u(-46);
+    height: u(730);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Info: name (left) and contact (right); bottom on desktop, top on portrait
+// ---------------------------------------------------------------------------
+.identity,
+.contact {
+  position: absolute;
+  z-index: 3;
+  font-size: u(30);
+}
+
+.identity {
+  left: u(81);
+  bottom: u(38);
+  line-height: 1.4;
+
+  @include portrait {
+    top: u(124);
+    bottom: auto;
+    left: u(24);
+    font-size: u(16);
+  }
+}
+
+.name {
+  margin-bottom: u(2);
+}
+
+.degree {
+  font-weight: 700;
+}
+
+.contact {
+  right: u(81);
+  bottom: u(58);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.5;
+
+  @include portrait {
+    top: u(124);
+    bottom: auto;
+    right: u(24);
+    font-size: u(15);
+    line-height: 1.45;
+  }
+}

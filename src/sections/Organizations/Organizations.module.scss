@@ -1,0 +1,107 @@
+@use '@/styles/tools' as *;
+
+// Big centered title (the design sets it larger than the other slide titles).
+.heading {
+  @include heading-type;
+
+  position: absolute;
+  top: u(82.19);
+  right: 0;
+  left: 0;
+  font-size: u(120);
+  text-align: center;
+
+  @include portrait {
+    position: static;
+    font-size: u(40);
+    text-align: left;
+  }
+}
+
+.list {
+  @include portrait {
+    display: grid;
+    gap: u(24);
+    margin-top: u(28);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Desktop: three square photo frames in a row, each caption centered below its photo
+// ---------------------------------------------------------------------------
+
+// (left, top, width, height) of each photo frame in design px, in the same order as `organizations`.
+$photo-frames: (
+  (81, 278.83, 311.97, 311.97),
+  (565.51, 278.83, 311.97, 311.97),
+  (1050.03, 278.83, 311.97, 311.97)
+);
+
+.item {
+  @include design-frames($photo-frames);
+
+  --caption-gap: #{u(23.6)};
+
+  // The design shrinks the last caption a little so its longest line stays inside the slide.
+  &:nth-child(3) {
+    --caption-gap: #{u(22.99)};
+    --caption-size: #{u(19)};
+    --caption-line-height: 1.3816;
+  }
+
+  @include portrait {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+}
+
+.figure {
+  height: 100%;
+
+  @include portrait {
+    display: grid;
+    grid-template-columns: u(140) 1fr;
+    gap: u(16);
+    align-items: center;
+  }
+}
+
+.photo {
+  @include image-frame(u(7.5));
+
+  border-radius: u(17.25);
+
+  @include portrait {
+    --frame-border: #{u(4)};
+
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: u(10);
+  }
+}
+
+.caption {
+  position: absolute;
+  top: calc(100% + var(--caption-gap));
+  left: 50%;
+  width: u(547.5);
+  translate: -50% 0;
+  font-size: var(--caption-size, #{u(21)});
+  font-weight: 700;
+  line-height: var(--caption-line-height, 1.393);
+  text-align: center;
+
+  @include portrait {
+    position: static;
+    width: auto;
+    translate: none;
+    font-size: u(15);
+    line-height: 1.45;
+    text-align: left;
+  }
+}
+
+.line {
+  display: block;
+}

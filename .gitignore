@@ -1,0 +1,12 @@
+node_modules
+dist
+*.local
+.DS_Store
+.env*
+.vercel
+
+# Raw design sources (only needed locally for `npm run assets`;
+# the optimized output in src/assets/images is what gets committed)
+/assets/
+/*.pdf
+/*.png

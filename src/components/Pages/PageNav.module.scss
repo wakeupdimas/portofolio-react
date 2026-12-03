@@ -1,0 +1,359 @@
+@use '@/styles/tools' as *;
+
+// The scale stands near the right edge of the screen, clear of the slides' content. Distances
+// are from the right edge.
+$spine: 14px; // the scale's spine; ticks reach left from it
+$reach: 22; // longest a tick is drawn, in px (ticks are scaled down from it)
+$needle-past: 5px; // the reading line crosses the spine by this much
+$needle: 34px;
+$hit-right: 4px; // the buttons' right edge
+$hit-width: 36px;
+$label-right: 54px; // a called-out name's right edge
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+.marks,
+.buttons {
+  // Between two pages on the scale: as much as fits above the scroll hint, up to 24px.
+  --step: clamp(14px, (50vh - 206px) / ((var(--count, 12) - 1) / 2), 24px);
+
+  @media (max-height: 560px) {
+    --step: clamp(12px, (50vh - 40px) / ((var(--count, 12) - 1) / 2), 24px);
+  }
+}
+
+// Ink, with a faint paper-coloured halo so the marks still read over the dark moments of some
+// transitions. (Not drawn by difference: blending the whole page under them costs every frame.)
+.marks {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 50;
+  width: 64px;
+  color: var(--color-ink);
+  filter: drop-shadow(0 0 1px rgb(244 240 230 / 90%));
+  pointer-events: none;
+}
+
+// Zero wide, its right edge on the spine; page i's tick is i steps down from its top.
+.ruler {
+  // How long ticks are drawn on this screen (read by PageNav).
+  --tick-scale: 1;
+
+  position: absolute;
+  top: round(50% - var(--step) * (var(--count) - 1) / 2, 1px);
+  right: $spine;
+  width: 0;
+  height: calc(var(--step) * (var(--count) - 1));
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -6px auto -6px 0;
+    width: 1px;
+    background-color: currentColor;
+    opacity: 0.35;
+  }
+}
+
+// Each tick stands at `--t` (in pages), drawn `$reach` long: PageNav scales it to its length
+// and sets how dark it is, from where the reading is (these are its looks away from it).
+.tick {
+  position: absolute;
+  top: round(var(--t) * var(--step), 1px);
+  right: 0;
+  width: $reach * 1px;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.32;
+  scale: calc(4 / $reach) 1;
+  transform-origin: right;
+}
+
+.major {
+  scale: calc(8 / $reach) 1;
+}
+
+// Over PageNav's opacity.
+.hovered {
+  opacity: 1 !important;
+}
+
+// The reading (PageNav moves it down the scale): a line across the scale with an architect's tick
+// at its end, and the page number written above it, as a dimension is on a drawing.
+.reading {
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -$needle-past;
+    width: $needle;
+    height: 1px;
+    background-color: currentColor;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: $needle - $needle-past - 1px;
+    width: 1px;
+    height: 7px;
+    background-color: currentColor;
+    rotate: 45deg;
+  }
+}
+
+// The page number rolls to the new one.
+.roll {
+  --line: 15px;
+
+  position: absolute;
+  bottom: 3px;
+  left: -($needle - $needle-past);
+  display: block;
+  height: var(--line);
+  overflow: clip;
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: var(--line);
+  letter-spacing: 0.08em;
+  transition: opacity 0.2s;
+
+  // The name called out on the same tick says it already.
+  .quiet & {
+    opacity: 0;
+  }
+}
+
+.numbers {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(var(--current) * var(--line) * -1);
+  transition: translate 0.7s $ease-out;
+}
+
+// Scroll hint: fades in once the first page has made its entrance, out at the first scroll.
+.hint {
+  position: absolute;
+  right: $spine;
+  bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  translate: 50% 0;
+  opacity: 0;
+  animation: hint-in 0.9s 1.8s $ease-out forwards;
+
+  > * {
+    transition: opacity 0.5s;
+  }
+
+  &.gone > * {
+    opacity: 0;
+  }
+
+  // No room under the scale.
+  @media (max-height: 560px) {
+    display: none;
+  }
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    translate: 50% -10px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 50% 0;
+  }
+}
+
+.hintText {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+// A line that draws itself downwards, then lets go of its top, again and again.
+.hintLine {
+  position: relative;
+  width: 1px;
+  height: 56px;
+  overflow: clip;
+  background-color: rgb(36 45 75 / 22%);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    animation: drip 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+}
+
+@keyframes drip {
+  0% {
+    scale: 1 0;
+    transform-origin: top;
+  }
+
+  50% {
+    scale: 1 1;
+    transform-origin: top;
+  }
+
+  50.01% {
+    transform-origin: bottom;
+  }
+
+  100% {
+    scale: 1 0;
+    transform-origin: bottom;
+  }
+}
+
+// One button a step tall around each page's tick.
+.buttons {
+  position: fixed;
+  top: round(50% - var(--step) * var(--count) / 2, 1px);
+  right: $hit-right;
+  z-index: 51;
+}
+
+.button {
+  position: relative;
+  display: block;
+  width: $hit-width;
+  height: var(--step);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 1.5px solid var(--color-ink);
+    outline-offset: -3px;
+  }
+}
+
+// The page's name, called out on hover or focus: a framed label with a leader line drawn to its
+// tick, as on a drawing.
+.name {
+  position: absolute;
+  top: 50%;
+  right: $label-right - $hit-right;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 10px 5px;
+  border: 1px solid var(--color-ink);
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -8px -50%;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.4s $ease-out;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: $label-right - $spine + 1px;
+    height: 1px;
+    background-color: currentColor;
+    scale: 0 1;
+    transform-origin: right;
+    transition: scale 0.35s $ease-out;
+  }
+
+  .button:hover &,
+  .button:focus-visible & {
+    opacity: 1;
+    translate: 0 -50%;
+
+    &::after {
+      scale: 1 1;
+    }
+  }
+}
+
+.nameNumber {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+// Portrait screens: the scale alone, smaller and closer to the edge.
+@include portrait {
+  .marks {
+    --step: min(22px, (50vh - 40px) / ((var(--count, 12) - 1) / 2));
+
+    width: 32px;
+  }
+
+  .buttons,
+  .roll {
+    display: none;
+  }
+
+  .ruler {
+    --tick-scale: 0.55;
+
+    right: 6px;
+  }
+
+  .reading {
+    &::before {
+      right: -3px;
+      width: 17px;
+    }
+
+    &::after {
+      right: 13px;
+      height: 5px;
+      top: -2px;
+    }
+  }
+
+  .hint {
+    right: 20px;
+    bottom: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll,
+  .numbers,
+  .name,
+  .name::after {
+    transition: none;
+  }
+
+  .hint {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+
+  .hintLine::after {
+    animation: none;
+  }
+}

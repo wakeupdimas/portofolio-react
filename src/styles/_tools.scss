@@ -1,0 +1,99 @@
+// Shared Sass tools. Emits no CSS on its own, so it is safe to `@use` from any module.
+
+@use 'sass:list';
+
+// Design canvases in px.
+// Desktop values come straight from the Canva/PDF source (1440 × 810).
+// Mobile is our own portrait canvas (iPhone Pro Max size).
+$canvas-w: 1440;
+$canvas-h: 810;
+$mobile-canvas-w: 430;
+$mobile-canvas-h: 932;
+
+/// Converts a design pixel value into a fluid length.
+/// `--u` is the size of one design pixel on the current screen (see global.scss),
+/// so `u(300)` stays proportional to the design at any viewport size.
+@function u($px) {
+  @return calc($px * var(--u));
+}
+
+/// Mobile / portrait layout (any screen taller than it is wide).
+@mixin portrait {
+  @media (orientation: portrait) {
+    @content;
+  }
+}
+
+/// Big condensed headline type (Anton).
+@mixin display-type {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/// Bold geometric heading type (Glacial Indifference Bold).
+@mixin heading-type {
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/// Title of the content slides (Pengalaman Kerja, Pengalaman Akademik, …).
+@mixin slide-title {
+  @include heading-type;
+
+  font-size: u(80);
+
+  @include portrait {
+    font-size: u(40);
+  }
+}
+
+/// Ink border drawn over the edge of an image, inside its box, like the framed images in the
+/// design. Follows the element's border-radius; uses its ::after.
+/// Change the width later (e.g. on portrait) with `--frame-border`.
+@mixin image-frame($width) {
+  --frame-border: #{$width};
+
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 var(--frame-border) var(--color-ink);
+    pointer-events: none;
+  }
+}
+
+/// Absolutely positions siblings on free-form frames measured from the design.
+/// $frames: list of (left, top, width[, height]) in design px, one per child, in DOM order.
+/// Without a height, the box keeps the height of its content.
+/// Frames are exposed as custom properties, so a media query can simply override the box
+/// (`width: auto` etc.) without fighting the specificity of the `:nth-child` rules.
+/// With a height, `--frame-ratio` (width / height) keeps the frame's shape in other layouts.
+@mixin design-frames($frames) {
+  position: absolute;
+  top: var(--frame-y);
+  left: var(--frame-x);
+  width: var(--frame-w);
+  height: var(--frame-h, auto);
+
+  @for $i from 1 through list.length($frames) {
+    $frame: list.nth($frames, $i);
+
+    &:nth-child(#{$i}) {
+      --frame-x: #{u(list.nth($frame, 1))};
+      --frame-y: #{u(list.nth($frame, 2))};
+      --frame-w: #{u(list.nth($frame, 3))};
+
+      @if list.length($frame) > 3 {
+        --frame-h: #{u(list.nth($frame, 4))};
+        --frame-ratio: #{list.nth($frame, 3)} / #{list.nth($frame, 4)};
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+.blinds {
+  position: relative;
+}
+
+// Keeps the zoomed incoming slide inside its screen.
+.depth {
+  position: relative;
+  overflow: clip;
+}
